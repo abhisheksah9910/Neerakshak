@@ -35,9 +35,9 @@ app.use('/api/operations', operationsRouter);
 // Unknown /api URL -> JSON 404
 app.use('/api', (req, res) => res.status(404).json({ error: 'API route not found' }));
 
-// In production, Express also serves the React build (the dist folder).
+// In production (non-Vercel), Express also serves the React build (the dist folder).
 const dist = path.join(here, '..', 'dist');
-if (fs.existsSync(dist)) {
+if (!process.env.VERCEL && fs.existsSync(dist)) {
   app.use(express.static(dist));
   // Any other URL gets index.html so React Router can handle it (SPA).
   app.get('/{*splat}', (req, res) => res.sendFile(path.join(dist, 'index.html')));
@@ -53,4 +53,8 @@ app.use((error, req, res, next) => {
   res.status(status).json({ error: status === 500 ? 'Server error' : error.message, details: error.details });
 });
 
-app.listen(PORT, () => console.log(`API running on http://localhost:${PORT}`));
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => console.log(`API running on http://localhost:${PORT}`));
+}
+
+export default app;

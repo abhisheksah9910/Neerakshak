@@ -4,12 +4,17 @@
 // no callbacks or await needed. That keeps the server code short.
 // ============================================================
 import Database from 'better-sqlite3';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
+// On Vercel, the deployment directory is read-only; os.tmpdir() (/tmp) is writable.
+const defaultFile = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'neerakshak.db')
+  : path.join(here, 'neerakshak.db');
 // The database is one file. DATABASE_FILE can change where it lives (see .env.example).
-const file = process.env.DATABASE_FILE || path.join(here, 'neerakshak.db');
+const file = process.env.DATABASE_FILE || defaultFile;
 
 const db = new Database(file);
 db.pragma('journal_mode = WAL'); // safer, faster writes
