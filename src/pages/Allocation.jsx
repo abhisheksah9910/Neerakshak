@@ -48,9 +48,9 @@ export default function Allocation() {
   const handleSubmit = (event) => {
     event.preventDefault();
 
-    // { 3: '5', 4: '' }  ->  [{ resource_id: '3', quantity: '5' }]
+    // { 3: '5', 4: '', 5: '0' }  ->  [{ resource_id: '3', quantity: '5' }]
     const items = Object.entries(quantities)
-      .filter(([, quantity]) => quantity !== '')
+      .filter(([, quantity]) => quantity !== '' && Number(quantity) !== 0)
       .map(([resource_id, quantity]) => ({ resource_id, quantity }));
 
     const result = validate(allocationSchema, { request_id: requestId, items });

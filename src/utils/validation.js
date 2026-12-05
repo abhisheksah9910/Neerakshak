@@ -11,19 +11,23 @@ export const REQUEST_STATUSES = ['Pending', 'In Progress', 'Rescued'];
 export const RESOURCE_CATEGORIES = ['Boat', 'Food', 'Water', 'Medical', 'Other'];
 export const OPERATION_STATUSES = ['Planned', 'In Progress', 'Completed'];
 
-// z.coerce.number() turns the text from an <input> ("12") into a number (12)
-const wholeNumber = (label, min) =>
-  z.coerce
+// z.coerce.number() turns "" into 0 in JavaScript, so treat blank strings as undefined
+// before coercing into a whole number.
+const wholeNumber = (label, min, max) => {
+  let num = z.coerce
     .number({ error: `${label} must be a number` })
     .int(`${label} must be a whole number`)
     .min(min, `${label} must be at least ${min}`);
+  if (max !== undefined) num = num.max(max, 'That number is too large');
+  return z.preprocess((value) => (typeof value === 'string' && value.trim() === '' ? undefined : value), num);
+};
 
 // ---------- Rescue request ----------
 export const requestSchema = z
   .object({
     name: z.string().trim().min(2, 'Name must have at least 2 letters'),
     location: z.string().trim().min(2, 'Location must have at least 2 letters'),
-    people_affected: wholeNumber('People affected', 1).max(100000, 'That number is too large'),
+    people_affected: wholeNumber('People affected', 1, 100000),
     severity: z.enum(SEVERITIES, { error: 'Please choose a severity' }),
     status: z.enum(REQUEST_STATUSES, { error: 'Please choose a status' }).default('Pending'),
     contact_phone: z.string().trim().default(''),
@@ -43,7 +47,7 @@ export const requestSchema = z
 export const resourceSchema = z.object({
   name: z.string().trim().min(2, 'Resource name must have at least 2 letters'),
   category: z.enum(RESOURCE_CATEGORIES, { error: 'Please choose a category' }),
-  quantity: wholeNumber('Quantity', 0).max(1000000, 'That number is too large'),
+  quantity: wholeNumber('Quantity', 0, 1000000),
   unit: z.string().trim().min(1, 'Please enter a unit, for example boats or packets'),
 });
 

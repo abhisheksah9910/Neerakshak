@@ -11,11 +11,14 @@ export default function DataState({ isLoading, error, isEmpty, emptyText = 'Noth
     );
   }
   if (error) {
+    const isServerUnavailable = !error.status || error.status >= 500;
     return (
       <div className="data-state error" role="alert">
         <i className="fas fa-triangle-exclamation" aria-hidden="true"></i>
         Could not load data: {error.message}
-        <div style={{ fontWeight: 500, marginTop: 4 }}>Is the backend running? (npm run server)</div>
+        {isServerUnavailable && (
+          <div style={{ fontWeight: 500, marginTop: 4 }}>Is the backend running? (npm run server)</div>
+        )}
       </div>
     );
   }

@@ -20,6 +20,7 @@ const request = async (path, { method = 'GET', body } = {}) => {
 
   if (!response.ok) {
     const error = new Error(data?.error || `Request failed (${response.status})`);
+    error.status = response.status;
     error.details = data?.details; // field errors from Zod on the server
     throw error;
   }

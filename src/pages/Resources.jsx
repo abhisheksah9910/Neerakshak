@@ -72,6 +72,7 @@ export default function Resources() {
 
   const [form, setForm] = useState(emptyForm);
   const [errors, setErrors] = useState({});
+  const [limitText, setLimitText] = useState(String(lowStockLimit));
 
   const visibleResources = resources.filter((r) => categoryFilter === 'All' || r.category === categoryFilter);
 
@@ -166,8 +167,15 @@ export default function Resources() {
               name="lowStockLimit"
               type="number"
               min="0"
-              value={lowStockLimit}
-              onChange={(e) => dispatch(setLowStockLimit(Number(e.target.value) || 0))}
+              value={limitText}
+              onChange={(e) => {
+                const value = e.target.value;
+                setLimitText(value);
+                if (value !== '' && !Number.isNaN(Number(value))) {
+                  dispatch(setLowStockLimit(Math.max(0, Math.floor(Number(value)))));
+                }
+              }}
+              onBlur={() => setLimitText(String(lowStockLimit))}
               style={{ width: 120 }}
             />
           </div>

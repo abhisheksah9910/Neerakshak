@@ -96,4 +96,4 @@ r = await call('GET', '/operations');
 check('Operations deleted together with request (cascade)', !r.data.some((x) => x.id === operationId));
 
 console.log(`\n${passed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
+process.exitCode = failed ? 1 : 0;

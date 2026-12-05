@@ -15,8 +15,10 @@ import { formatDate } from '../utils/helpers.js';
 export default function RequestDetail() {
   const { id } = useParams(); // always a string, e.g. "3"
   const { data: request, isLoading, error } = useRequest(id);
-  const { data: allocations = [] } = useAllocations();
-  const { data: operations = [] } = useOperations();
+  const allocationsQuery = useAllocations();
+  const operationsQuery = useOperations();
+  const allocations = allocationsQuery.data || [];
+  const operations = operationsQuery.data || [];
   usePageTitle(request ? `Request #${request.id}` : 'Request');
 
   const requestId = Number(id);
@@ -44,28 +46,34 @@ export default function RequestDetail() {
 
             <div className="grid-2">
               <Card title="Resources allocated" icon="fa-boxes-stacked">
-                {myAllocations.length === 0 ? (
-                  <p className="form-hint">Nothing allocated yet. Use the Allocation page.</p>
-                ) : (
-                  myAllocations.map((a) => (
+                <DataState
+                  isLoading={allocationsQuery.isLoading}
+                  error={allocationsQuery.error}
+                  isEmpty={myAllocations.length === 0}
+                  emptyText="Nothing allocated yet. Use the Allocation page."
+                >
+                  {myAllocations.map((a) => (
                     <div className="stock-row" key={a.id}>
                       <span>{a.resource_name}</span>
                       <strong>{a.quantity} {a.unit}</strong>
                     </div>
-                  ))
-                )}
+                  ))}
+                </DataState>
               </Card>
               <Card title="Rescue operations" icon="fa-ship">
-                {myOperations.length === 0 ? (
-                  <p className="form-hint">No rescue team has been assigned yet.</p>
-                ) : (
-                  myOperations.map((o) => (
+                <DataState
+                  isLoading={operationsQuery.isLoading}
+                  error={operationsQuery.error}
+                  isEmpty={myOperations.length === 0}
+                  emptyText="No rescue team has been assigned yet."
+                >
+                  {myOperations.map((o) => (
                     <div className="stock-row" key={o.id}>
                       <span>{o.team_name}</span>
                       <StatusBadge value={o.status} />
                     </div>
-                  ))
-                )}
+                  ))}
+                </DataState>
               </Card>
             </div>
           </>
